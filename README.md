@@ -184,8 +184,9 @@ the assembler turns back into exactly the same words.
   `3*5400` repeats, are reported as errors rather than guessed at.
 - **Output.** One statement per word, indented 8 spaces, with no labels or comments, as in
   `tests/matrix_marshall.asm`. Standard output holds only the assembly; the one-line summary goes to
-  standard error (or to standard output when `-o` is used). `-o` may not be the image or the ISA
-  table (exit 2, nothing is touched), and `-l` is not accepted.
+  standard error (or to standard output when `-o` is used). Line ends are a plain `\n` on every
+  platform, including Windows, like the other outputs. `-o` may not be the image or the ISA table
+  (exit 2, nothing is touched), and `-l` is not accepted.
 - **Table-driven.** Which opcodes exist and which fields each one uses come from `isa.csv`, read
   with `-i` just as for assembling. Only the word layout (`01-ooooo-ddd-aaa-bbb`) is in the code,
   and `isa.c` is the one place that knows it, for the assembler and the disassembler alike.

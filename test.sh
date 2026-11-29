@@ -191,6 +191,11 @@ $ASM -d -f bin $T/all.bin -o $T/allb2.asm >/dev/null 2>&1 && cmp -s $T/allb2.asm
 $ASM -d $T/p2.bin -o $T/p2d.asm >/dev/null 2>&1 && $ASM -o $T/p2d.hex $T/p2d.asm >/dev/null 2>&1 && cmp -s $T/p2d.hex $T/p2.hex \
   && ok "disassembler: raw image of a short program, zero padding dropped" || bad "disassembler: short raw image"
 : > $T/empty.asm; $ASM -f bin -o $T/zero.bin $T/empty.asm >/dev/null 2>&1; $ASM -d $T/zero.bin 2>/dev/null | cmp -s - /dev/null && ok "disassembler: all-zero raw image -> no statements" || bad "disassembler: all-zero raw image"
+# 12e2. Line ends are a plain \n on every platform (a text-mode stream would write \r\n on Windows)
+CR=$(printf '\r'); $ASM -d $T/dv.hex -o $T/lf_file.asm >/dev/null 2>&1; $ASM -d $T/dv.hex 2>/dev/null > $T/lf_stdout.asm
+if grep -q "$CR" $T/lf_file.asm; then bad "disassembler: -o file has CR line ends"
+elif grep -q "$CR" $T/lf_stdout.asm; then bad "disassembler: standard output has CR line ends"
+else ok "disassembler: plain \\n line ends in the -o file and on standard output"; fi
 # 12f. Standard output holds only the assembly; the summary goes to standard error
 $ASM -d $T/dv.hex 2>$T/so.err | cmp -s - $T/dv.expected && grep -q "word(s)" $T/so.err && ok "disassembler: standard output is assembly only" || bad "disassembler: standard output"
 # 12g. The ISA table drives decoding: rename ADD and the disassembler follows

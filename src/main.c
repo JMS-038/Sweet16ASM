@@ -25,6 +25,11 @@
 #include <stdlib.h>
 #include <string.h>
 
+#ifdef _WIN32
+#include <fcntl.h> /* _O_BINARY */
+#include <io.h>    /* _setmode */
+#endif
+
 #include "assembler.h"
 #include "constants.h"
 #include "disassembler.h"
@@ -85,8 +90,12 @@ static int RunDisassembler(const char *inputPath, const char *isaPath, const cha
         return 1;
     }
     /* the source goes to the file, or to standard output; the summary then goes to standard error so
-     * that standard output holds only assembly */
-    out = outputPath ? fopen(outputPath, "w") : stdout;
+     * that standard output holds only assembly. Both are binary-mode streams, so line ends are a plain
+     * '\n' on Windows too, as WriteV3Image does (a text-mode stream would write "\r\n" there). */
+#ifdef _WIN32
+    if (!outputPath) _setmode(_fileno(stdout), _O_BINARY);
+#endif
+    out = outputPath ? fopen(outputPath, "wb") : stdout;
     if (!out) { fprintf(stderr, "cannot write '%s'\n", outputPath); return 1; }
     DisassembleImage(out);
     /* fclose can fail when the final buffered write does, so its result counts */
