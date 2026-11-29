@@ -7,7 +7,7 @@ instruction set from a CSV table instead of hard-coding it.
 
 - **Author:** Joshua Smith
 - **Course:** EE 340 Computer Architecture, 2026
-- **Machine described by:** *Sweet16 MCU Instruction Summary* (Brad Smith, EE 340, revision 2026-10-14)
+- **Machine described by:** *Sweet16 MCU Instruction Summary* (Brad Smith, EE 340, revision 2026-10-14; it describes the class Logisim machine with the microcode ROM of October 5, 2026)
 
 ## Quick start
 
@@ -265,16 +265,22 @@ saved image with `output.c` and `disassembler.c` writes it out as source.
 
 ## Limitations
 
-- The automated tests check the encoder and the file format. They do not run the Logisim circuit.
-  As a manual check, `examples/smoke_test.asm` was assembled, loaded into the program ROM and run on
-  the machine, and the observed results matched the expected values listed in that file.
+- The automated tests check the encoder, the disassembler and the file formats. They do not run the
+  Logisim circuit. As manual checks, every program in the repository (`examples/smoke_test.asm`,
+  `examples/jumps.asm`, `examples/program2.asm` and the Matrix Marshall image) was loaded into the
+  program ROM and run on the machine, and each behaved as expected. The expected values for
+  `smoke_test.asm` are listed in that file.
 - `matrix_marshall.asm` is disassembler output (no labels or comments), and `-d` now reproduces
   it. It proves the encoder against a real image, not that any particular source text would have
   produced it.
 - Unused opcodes (15 to 30 in the summary) and the unused type `10` are not assembler
-  instructions. They can be emitted with `.word`, and `-d` writes them that way. That type `10`
-  is unused comes from this README and the header of `isa.csv`; it has not been re-checked against
-  the Instruction Summary itself, which is not in the repository.
+  instructions. They can be emitted with `.word`, and `-d` writes them that way. The Instruction
+  Summary (revision 2026-10-14) says on pages 2 and 3 that type `10` is not used at present, and on
+  page 4 that an unused opcode writes nothing and does not advance the PC, so the machine fetches
+  the same word again and the program stops there.
+- The Instruction Summary says its example encodings were assembled with `sweet16as.py`. That script
+  is not in this repository. All 20 printed examples are checked directly against this assembler
+  (`tests/pdf_examples.*`).
 - `LDW` always overwrites R7. Per the summary, every word whose top bits are `00` or `11` is an
   `LDW`, so a zero word in unused ROM executes as `LDW 0` rather than doing nothing. Ending a
   program with a deliberate halt (for example a jump to itself) is safer than running off the end.
